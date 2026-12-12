@@ -35,13 +35,13 @@
 
 ## Image and Container Runtime
 
-One upstream image, with a temporary layer from the root `Dockerfile`: it adds a CA store (`ca-certificates` plus `NODE_OPTIONS=--use-openssl-ca`) and replaces the image's Node with 22.23.4. Each part comes out once upstream ships an image on a fixed store and Node.
+One upstream image, used as published.
 
-| Property      | Value                                     |
-| ------------- | ----------------------------------------- |
-| Image         | `savewithstash/stash` + root `Dockerfile` |
-| Architectures | x86_64, aarch64                           |
-| Command       | The image's own entrypoint                |
+| Property      | Value                      |
+| ------------- | -------------------------- |
+| Image         | `savewithstash/stash`      |
+| Architectures | x86_64, aarch64            |
+| Command       | The image's own entrypoint |
 
 | Subcontainer | Purpose                                  |
 | ------------ | ---------------------------------------- |
@@ -161,7 +161,7 @@ Expect a restored instance to take a while before its AI features light up again
 
 ```yaml
 package_id: stash
-image: savewithstash/stash + root Dockerfile (CA store, Node 22.23.4)
+image: savewithstash/stash
 architectures:
   - x86_64
   - aarch64
@@ -169,7 +169,7 @@ subcontainers:
   - stash-sub
 volumes:
   main: /app/data # notes, uploads, chats, settings, index, store.json — backed up
-  models: /app/models # ~1.3 GB+ of weights — NOT backed up, re-downloaded on demand
+  models: /app/models # ~1.7 GB+ of weights — NOT backed up, re-downloaded on demand
 file_models:
   - store.json # uiPassword only
 startos_managed_env_vars: []
