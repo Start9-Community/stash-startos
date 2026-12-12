@@ -4,19 +4,17 @@ import { sdk } from './sdk'
 import { uiPort, uiUsername } from './utils'
 
 export const setInterfaces = sdk.setupInterfaces(async ({ effects }) => {
-  // Stash has no login of its own; the OS reverse proxy enforces basic auth at
-  // the edge. The Set UI Password critical task blocks startup until a password
-  // is set, so the empty fallback never serves.
-  const password =
-    (await storeJson.read((s) => s?.uiPassword).const(effects)) ?? ''
+  const password = await storeJson.read((s) => s?.uiPassword).const(effects)
 
   const uiMulti = sdk.MultiHost.of(effects, 'ui-multi')
   const uiMultiOrigin = await uiMulti.bindPort(uiPort, {
     protocol: 'http',
-    addSsl: {
+    // Proxy auth applies to every exposed leg of the binding (plain and TLS).
+    proxy: {
       auth: {
         type: 'basic',
-        credentials: [{ username: uiUsername, password }],
+        // Empty credentials deny every proxied request.
+        credentials: password ? [{ username: uiUsername, password }] : [],
         realm: null,
       },
     },

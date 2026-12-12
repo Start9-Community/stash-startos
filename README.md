@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="icon.png" alt="Stash Logo" width="21%">
+  <img src="icon.svg" alt="Stash Logo" width="21%">
 </p>
 
 # Stash on StartOS
@@ -35,13 +35,13 @@
 
 ## Image and Container Runtime
 
-One upstream image, with a temporary layer from the root `Dockerfile`: it adds a CA store (`ca-certificates` plus `NODE_OPTIONS=--use-openssl-ca`) and replaces the image's Node with 22.23.4. Each part comes out once upstream ships an image on a fixed store and Node.
+One upstream image, used as published.
 
-| Property      | Value                                     |
-| ------------- | ----------------------------------------- |
-| Image         | `savewithstash/stash` + root `Dockerfile` |
-| Architectures | x86_64, aarch64                           |
-| Command       | The image's own entrypoint                |
+| Property      | Value                      |
+| ------------- | -------------------------- |
+| Image         | `savewithstash/stash`      |
+| Architectures | x86_64, aarch64            |
+| Command       | The image's own entrypoint |
 
 | Subcontainer | Purpose                                  |
 | ------------ | ---------------------------------------- |
@@ -89,13 +89,13 @@ One interface.
 | --------- | ---- | ---- | ---- | ----------------------- |
 | Web UI    | `ui` | ui   | 5173 | The Stash web interface |
 
-**Stash has no login of its own.** The whole interface is gated by HTTP basic auth applied at the StartOS reverse proxy, with the username `admin` and the generated password — the application never learns about it. The gate rides on the interface's TLS address, which is the one StartOS publishes for the LAN.
+**Stash has no login of its own.** The StartOS reverse proxy requires the username `admin` and the generated password on every HTTP and HTTPS address it publishes for this interface. This gate does not cover direct access to the container from other services on the same StartOS server.
 
-Until a password is set the binding carries an empty one, which never serves anything — because a `critical` task blocks the service from starting at the same time.
+Without a password, the proxy denies every request. The `critical` task also blocks the service from starting.
 
 ## Installation and First-Run Flow
 
-Install raises a `critical` task to generate the web UI password. **The service cannot start until it exists**, so there is no window in which Stash is reachable with no credential.
+Install raises a `critical` task to generate the web UI password. **The service cannot start until it exists.**
 
 Once started, **the first run downloads well over a gigabyte of model weights in the background**. Saving and browsing work immediately; classification, summarization and question-answering switch on by themselves when the weights are ready. A second, larger model is fetched the first time you save or ask about an image.
 
@@ -161,7 +161,7 @@ Expect a restored instance to take a while before its AI features light up again
 
 ```yaml
 package_id: stash
-image: savewithstash/stash + root Dockerfile (CA store, Node 22.23.4)
+image: savewithstash/stash
 architectures:
   - x86_64
   - aarch64
@@ -169,7 +169,7 @@ subcontainers:
   - stash-sub
 volumes:
   main: /app/data # notes, uploads, chats, settings, index, store.json — backed up
-  models: /app/models # ~1.3 GB+ of weights — NOT backed up, re-downloaded on demand
+  models: /app/models # ~1.7 GB+ of weights — NOT backed up, re-downloaded on demand
 file_models:
   - store.json # uiPassword only
 startos_managed_env_vars: []
