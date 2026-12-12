@@ -89,13 +89,13 @@ One interface.
 | --------- | ---- | ---- | ---- | ----------------------- |
 | Web UI    | `ui` | ui   | 5173 | The Stash web interface |
 
-**Stash has no login of its own.** The whole interface is gated by HTTP basic auth applied at the StartOS reverse proxy, with the username `admin` and the generated password — the application never learns about it. The gate is set on the binding's proxy, so it applies to every address StartOS exposes for the interface, plain and TLS alike.
+**Stash has no login of its own.** The StartOS reverse proxy requires the username `admin` and the generated password on every HTTP and HTTPS address it publishes for this interface. This gate does not cover direct access to the container from other services on the same StartOS server.
 
-Until a password is set the binding carries an empty one, which never serves anything — because a `critical` task blocks the service from starting at the same time.
+Without a password, the proxy denies every request. The `critical` task also blocks the service from starting.
 
 ## Installation and First-Run Flow
 
-Install raises a `critical` task to generate the web UI password. **The service cannot start until it exists**, so there is no window in which Stash is reachable with no credential.
+Install raises a `critical` task to generate the web UI password. **The service cannot start until it exists.**
 
 Once started, **the first run downloads well over a gigabyte of model weights in the background**. Saving and browsing work immediately; classification, summarization and question-answering switch on by themselves when the weights are ready. A second, larger model is fetched the first time you save or ask about an image.
 
