@@ -89,7 +89,7 @@ One interface.
 | --------- | ---- | ---- | ---- | ----------------------- |
 | Web UI    | `ui` | ui   | 5173 | The Stash web interface |
 
-**Stash has no login of its own.** The whole interface is gated by HTTP basic auth applied at the StartOS reverse proxy, with the username `admin` and the generated password — the application never learns about it. The gate rides on the interface's TLS address, which is the one StartOS publishes for the LAN.
+**Stash has no login of its own.** The whole interface is gated by HTTP basic auth applied at the StartOS reverse proxy, with the username `admin` and the generated password — the application never learns about it. The gate is set on the binding's proxy, so it applies to every address StartOS exposes for the interface, plain and TLS alike.
 
 Until a password is set the binding carries an empty one, which never serves anything — because a `critical` task blocks the service from starting at the same time.
 
