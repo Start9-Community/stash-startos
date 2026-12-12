@@ -21,13 +21,13 @@ export const main = sdk.setupMain(async ({ effects }) => {
       { imageId: 'stash' },
       sdk.Mounts.of()
         .mountVolume({
-          volumeId: 'main',
+          volume: sdk.volumes['main'],
           subpath: null,
           mountpoint: '/app/data',
           readonly: false,
         })
         .mountVolume({
-          volumeId: 'models',
+          volume: sdk.volumes['models'],
           subpath: null,
           mountpoint: '/app/models',
           readonly: false,

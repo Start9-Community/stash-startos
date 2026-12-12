@@ -12,7 +12,7 @@
 
 ## First run
 
-On first launch Stash downloads about **1.3 GB of AI model weights** in the background (you'll see a progress bar). Until that finishes:
+On first launch Stash downloads about **1.7 GB of AI model weights** in the background (you'll see a progress bar). Until that finishes:
 
 - Saving and browsing work right away.
 - AI classification and **Ask mode** switch on automatically once the models report **Ready**.

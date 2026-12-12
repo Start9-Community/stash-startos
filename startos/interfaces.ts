@@ -13,7 +13,8 @@ export const setInterfaces = sdk.setupInterfaces(async ({ effects }) => {
   const uiMulti = sdk.MultiHost.of(effects, 'ui-multi')
   const uiMultiOrigin = await uiMulti.bindPort(uiPort, {
     protocol: 'http',
-    addSsl: {
+    // Proxy auth applies to every exposed leg of the binding (plain and TLS).
+    proxy: {
       auth: {
         type: 'basic',
         credentials: [{ username: uiUsername, password }],
