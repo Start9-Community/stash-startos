@@ -8,5 +8,4 @@ bare clone with no workspace, the full guide is at <https://docs.start9.com/pack
 
 ## This repo
 
-- **Keep the health check a port check.** Stash serves the UI before its models load, so a model-readiness probe would report a working service unhealthy for the length of a large download.
 - **Don't add a cloud inference provider or API-key setting.** On-device inference with no outbound dependency is what this package offers.
